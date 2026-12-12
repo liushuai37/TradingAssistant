@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradingAssistant 系统架构 v0.1</title><link rel="stylesheet" href="assets/diagram.css"><script defer src="assets/diagram.js"></script><style>body{max-width:1120px;margin:32px auto;padding:0 18px;font-family:system-ui,sans-serif;color:#263341;line-height:1.6}h1{font-size:28px}h2{font-size:20px;margin-top:30px}p{margin:6px 0}.scroll{overflow-x:auto}diagram-canvas{min-width:820px}small{color:#536476}</style></head><body><h1>TradingAssistant · 系统架构 v0.1</h1><p>2026-12-12 · 系统级设计，未实施。<a href="../architecture.md">架构正文</a> · <a href="../acceptance.md">验收手册</a></p><section><h2>1. 核心概念关系</h2><p>范围与框架决定研究事实，用户或主 Agent 选择后续动作，不规定固定流程。</p><div class="scroll"><diagram-canvas width="1000" height="365" label="概念关系">
+<d-node id="c1" kind="concept" x="18" y="32" w="160" h="52" label="研究范围"></d-node>
+<d-node id="c2" kind="concept" x="18" y="140" w="160" h="52" label="研究框架"></d-node>
+<d-node id="c3" kind="core-concept" x="280" y="84" w="180" h="58" label="研究结果"></d-node>
+<d-node id="c4" kind="concept" x="550" y="20" w="160" h="52" label="机会"></d-node>
+<d-node id="c5" kind="concept" x="550" y="124" w="160" h="52" label="研究任务"></d-node>
+<d-node id="c6" kind="concept" x="800" y="124" w="170" h="52" label="研究报告"></d-node>
+<d-node id="c7" kind="concept" x="550" y="254" w="160" h="52" label="跟踪任务"></d-node>
+<d-node id="c8" kind="concept" x="800" y="254" w="170" h="52" label="触发事件"></d-node>
+<d-node id="c9" kind="concept" x="280" y="254" w="180" h="52" label="监控实例"></d-node>
+<d-edge from="c1" to="c3" kind="relation" label="限定" ></d-edge>
+<d-edge from="c2" to="c3" kind="relation" label="产生" ></d-edge>
+<d-edge from="c3" to="c4" kind="relation" label="提供依据" ></d-edge>
+<d-edge from="c3" to="c5" kind="relation" label="提交研究" ></d-edge>
+<d-edge from="c5" to="c6" kind="relation" label="生成" ></d-edge>
+<d-edge from="c4" to="c7" kind="relation" label="可进入跟踪" via="742,46 742,280" label-x="752" label-y="210"></d-edge>
+<d-edge from="c7" to="c9" kind="relation" label="管理" ></d-edge>
+<d-edge from="c9" to="c8" kind="relation" label="产生" via="370,338 885,338" label-x="628" label-y="325"></d-edge>
+<d-edge from="c8" to="c6" kind="relation" label="可触发重研" via="985,280 985,150" label-x="921" label-y="217"></d-edge>
+</diagram-canvas></div></section>
+<section><h2>2. 系统逻辑分层</h2><p>连线表示主要依赖方向，不表示全部调用必须经过相邻层，也不表示物理部署。</p><div class="scroll"><diagram-canvas width="1000" height="625" label="逻辑模块分层">
+<d-node id="l6" kind="component" x="20" y="18" w="960" h="55" label="L6 用户交互 · 对话 / 工作台 / 驾驶舱 / 报告 / 持仓"></d-node>
+<d-node id="l5" kind="component" x="20" y="105" w="960" h="55" label="L5 智能协调 · 主 Agent / 事件唤醒"></d-node>
+<d-node id="l4" kind="component" x="20" y="192" w="960" h="65" label="L4 业务应用 · 发现 / 机会管理 / 跟踪 / 实例 / 综合研究 / 报告 / 仓位 / 通知"></d-node>
+<d-node id="l3" kind="component" x="20" y="290" w="960" h="55" label="L3 研究框架 · 插件 / 市场主线 / 缠论 / 海龟"></d-node>
+<d-node id="l2" kind="component" x="20" y="378" w="960" h="55" label="L2 标准信息 · 证券与 ETF / 行情 / 关系 / 财务 / 新闻 / 舆情"></d-node>
+<d-node id="l1" kind="component" x="20" y="466" w="960" h="55" label="L1 外部能力接入 · 数据获取 / 消息发送"></d-node>
+<d-node id="l0" kind="component" x="20" y="554" w="960" h="55" label="L0 基础设施 · DB / OSS / 缓存 / 调度 / 日志"></d-node>
+<d-edge from="l6" to="l5" kind="dependency" label="依赖" label-x="535"></d-edge>
+<d-edge from="l5" to="l4" kind="dependency" label="依赖" label-x="535"></d-edge>
+<d-edge from="l4" to="l3" kind="dependency" label="依赖" label-x="535"></d-edge>
+<d-edge from="l3" to="l2" kind="dependency" label="依赖" label-x="535"></d-edge>
+<d-edge from="l2" to="l1" kind="dependency" label="依赖" label-x="535"></d-edge>
+<d-edge from="l1" to="l0" kind="dependency" label="依赖" label-x="535"></d-edge>
+</diagram-canvas></div></section>
+<section><h2>3. 框架黑盒契约</h2><p>框架并行使用相同业务请求，通过标准信息接口获取行情；其他资讯由综合研究角色补充。</p><div class="scroll"><diagram-canvas width="1000" height="270" label="框架输入输出">
+<d-node id="i1" kind="input" x="20" y="91" w="230" h="68" label="范围 / 周期 / 时点 / 配置"></d-node>
+<d-node id="i2" kind="module" x="360" y="91" w="230" h="68" label="研究框架"></d-node>
+<d-node id="i3" kind="output" x="710" y="91" w="270" h="68" label="结果 / 信号 / 依据 / Skill"></d-node>
+<d-node id="i4" kind="input" x="360" y="205" w="230" h="48" label="标准行情及范围关系"></d-node>
+<d-edge from="i1" to="i2" kind="flow" label="标准请求" ></d-edge>
+<d-edge from="i2" to="i3" kind="flow" label="标准输出" ></d-edge>
+<d-edge from="i4" to="i2" kind="flow" label="按需查询" label-x="535"></d-edge>
+</diagram-canvas></div></section>
+<section><h2>4. 监控实例对象关系</h2><p>已确认的单标的模式。框架上下文独立，整体范围框架的实例划分尚待确认。</p><div class="scroll"><diagram-canvas width="1000" height="340" label="监控领域对象">
+<d-node id="o1" kind="entity" x="20" y="85" w="205" h="116" label="跟踪任务" fields="范围|周期|框架集合"></d-node>
+<d-node id="o2" kind="entity" x="300" y="85" w="200" h="116" label="监控实例" fields="单标的|行情周期|运行状态"></d-node>
+<d-node id="o3" kind="entity" x="590" y="30" w="195" h="104" label="框架运行上下文" fields="框架标识|独立计算状态"></d-node>
+<d-node id="o4" kind="entity" x="590" y="202" w="195" h="116" label="触发事件" fields="来源框架|规则 / 时间|依据"></d-node>
+<d-edge from="o1" to="o2" kind="association" label="管理" from-card="1" to-card="1..*"></d-edge>
+<d-edge from="o2" to="o3" kind="association" label="绑定" from-card="1" to-card="1..*" label-x="553" label-y="81"></d-edge>
+<d-edge from="o2" to="o4" kind="association" label="归属" from-card="1" to-card="0..*" label-x="536" label-y="221"></d-edge>
+<d-edge from="o3" to="o4" kind="association" label="产生" label-x="725"></d-edge>
+</diagram-canvas></div></section>
+<section><h2>5. 报告效果验证状态草图（待确认）</h2><p>表达两种可选跟踪方式及观察结束，不规定正式状态枚举、期限或失效规则。</p><div class="scroll"><diagram-canvas width="1000" height="265" label="报告跟踪状态草图">
+<d-node id="s0" kind="initial" x="25" y="119" w="18" h="18" label=""></d-node>
+<d-node id="s1" kind="state" x="100" y="100" w="180" h="56" label="报告已生成"></d-node>
+<d-node id="s2" kind="state" x="405" y="35" w="220" h="56" label="有仓位跟踪"></d-node>
+<d-node id="s3" kind="state" x="405" y="165" w="220" h="56" label="无仓位观点跟踪"></d-node>
+<d-node id="s4" kind="state" x="765" y="100" w="200" h="56" label="形成效果记录"></d-node>
+<d-edge from="s0" to="s1" kind="transition" label="" ></d-edge>
+<d-edge from="s1" to="s2" kind="transition" label="关联实际操作" label-x="340" label-y="61"></d-edge>
+<d-edge from="s1" to="s3" kind="transition" label="选择纯观察" label-x="341" label-y="201"></d-edge>
+<d-edge from="s2" to="s4" kind="transition" label="满足观察条件" label-x="710" label-y="62"></d-edge>
+<d-edge from="s3" to="s4" kind="transition" label="满足观察条件" label-x="710" label-y="204"></d-edge>
+</diagram-canvas></div></section>
+<section><h2>6. 研究数据流</h2><p>示意框架计算、综合研究与跟踪的主要信息流。通知由协调决策触发，图不表示必经流程。</p><div class="scroll"><diagram-canvas width="1000" height="390" label="系统数据流">
+<d-node id="d1" kind="external" x="15" y="35" w="150" h="58" label="外部数据源"></d-node>
+<d-node id="d2" kind="process" x="230" y="35" w="160" h="58" label="获取与标准化"></d-node>
+<d-node id="d3" kind="datastore" x="470" y="35" w="180" h="58" label="标准信息"></d-node>
+<d-node id="d4" kind="process" x="230" y="158" w="160" h="65" label="框架运行"></d-node>
+<d-node id="d5" kind="datastore" x="470" y="158" w="180" h="65" label="框架结果/信号"></d-node>
+<d-node id="d6" kind="process" x="790" y="158" w="190" h="65" label="TradingAgents 研究"></d-node>
+<d-node id="d7" kind="process" x="230" y="300" w="160" h="58" label="监控实例"></d-node>
+<d-node id="d8" kind="datastore" x="470" y="300" w="180" h="58" label="报告及跟踪证据"></d-node>
+<d-node id="d9" kind="external" x="810" y="300" w="160" h="58" label="用户/通知"></d-node>
+<d-edge from="d1" to="d2" kind="flow" label="公开数据" ></d-edge>
+<d-edge from="d2" to="d3" kind="flow" label="标准数据" ></d-edge>
+<d-edge from="d3" to="d4" kind="flow" label="行情" via="560,118 310,118" label-x="434" label-y="108"></d-edge>
+<d-edge from="d4" to="d5" kind="flow" label="研究事实" ></d-edge>
+<d-edge from="d5" to="d6" kind="flow" label="结果与 Skill" ></d-edge>
+<d-edge from="d3" to="d6" kind="flow" label="补充信息" via="885,64" label-x="770" label-y="52"></d-edge>
+<d-edge from="d7" to="d4" kind="flow" label="持续计算" ></d-edge>
+<d-edge from="d6" to="d8" kind="flow" label="研究报告" via="885,263 560,263" label-x="722" label-y="253"></d-edge>
+<d-edge from="d7" to="d8" kind="flow" label="跟踪证据" ></d-edge>
+<d-edge from="d8" to="d9" kind="flow" label="报告与通知" ></d-edge>
+</diagram-canvas></div></section><p><small>绘图组件来源：<a href="https://github.com/liushuai37/Domain-Contract-Driven-Agent-Development/tree/ee3ebc858d460e06c39e022ebef64135f8d70f74">DCDAD</a>，MIT；使用原组件，无额外依赖。</small></p></body></html>
